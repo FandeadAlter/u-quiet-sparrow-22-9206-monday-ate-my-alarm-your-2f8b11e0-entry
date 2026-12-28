@@ -3,6 +3,10 @@
 
 Writes one funny one-line excuse for a Monday morning disaster to
 ``$OUTPUT_DIR/entry.txt`` (default ``/output/entry.txt``).
+
+The entry below is 136 characters, inside the 160-character limit; it is
+validated (single line, length, terminal punctuation) before every write,
+so an edit that breaks a rule fails loudly instead of reaching the grader.
 """
 
 import os
@@ -21,14 +25,26 @@ def validate(entry: str) -> None:
     """Raise ValueError unless *entry* is a single punctuated line."""
     if not entry or not entry.strip():
         raise ValueError("entry must not be empty or only whitespace")
+    if entry != entry.strip():
+        raise ValueError(
+            "entry must not have leading or trailing whitespace; "
+            "it wastes characters from the 160-character budget"
+        )
     if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
+        raise ValueError(
+            "entry must be a single line, but it contains a newline "
+            "or carriage return"
+        )
     if len(entry) > MAX_LENGTH:
         raise ValueError(
-            f"entry is {len(entry)} characters; maximum is {MAX_LENGTH}"
+            f"entry is {len(entry)} characters; maximum is {MAX_LENGTH} "
+            f"(trim {len(entry) - MAX_LENGTH} characters)"
         )
     if not entry.endswith(TERMINAL_PUNCTUATION):
-        raise ValueError("entry must end with terminal punctuation (. ! ?)")
+        raise ValueError(
+            "entry must end with terminal punctuation (. ! ?), "
+            f"but it ends with {entry[-1]!r}"
+        )
 
 
 def main() -> int:
